@@ -51,6 +51,8 @@ export const CharacterStudioPage: React.FC<Props> = ({ project, characters, onRe
   const selected = characters.find((c) => c.character_id === selectedId) || characters[0] || null;
   const [editForm, setEditForm] = useState<Partial<Character>>({});
   const [changeNote, setChangeNote] = useState('Intentional appearance update');
+  const [visualStyle, setVisualStyle] = useState('Cinematic 3D animation');
+  const [promptCopied, setPromptCopied] = useState(false);
 
   useEffect(() => {
     if (selected) {
@@ -325,6 +327,39 @@ export const CharacterStudioPage: React.FC<Props> = ({ project, characters, onRe
                     </label>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* Consistent visual design brief */}
+            <div className="studio-panel rounded-2xl p-5 space-y-3 border border-[#9D4EDD]/25">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-white">Visual Design Brief</h3>
+                  <p className="text-[11px] text-zinc-400 mt-1">Build a consistent image-generation brief from this Character Bible. This prepares prompts; it does not generate images by itself.</p>
+                </div>
+                <select className="studio-input text-xs" value={visualStyle} onChange={(e) => setVisualStyle(e.target.value)}>
+                  <option>Cinematic 3D animation</option>
+                  <option>Anime 2D</option>
+                  <option>Western TV cartoon</option>
+                  <option>Stylized game character</option>
+                  <option>Storybook illustration</option>
+                </select>
+              </div>
+              <div className="text-xs text-zinc-300 bg-black/30 rounded-xl p-3 leading-relaxed">
+                Create a professional {visualStyle.toLowerCase()} character model sheet for {selected.name}. Character description: {selected.description}. Personality: {selected.personality}. Age category: {selected.age_category}. Hair: {selected.hair_style}, color {selected.hair_color}. Eyes: {selected.eye_color}. Skin tone: {selected.skin_tone}. Outfit: {selected.clothing || selected.outfit_specs}. Accessories: {selected.accessories}. Preserve the exact same face, hairstyle, body proportions, colors, clothing construction and accessories in every view. Show full-body front view, strict side profile and back view in separate aligned panels, plus a clear face close-up and a small expression strip for: {selected.default_expressions}. Neutral studio background, even soft lighting, clean silhouette, readable shapes, production-ready animation reference, no text, no watermark, no extra characters.
+              </div>
+              <div className="flex justify-end">
+                <button
+                  onClick={async () => {
+                    const prompt = `Create a professional ${visualStyle.toLowerCase()} character model sheet for ${selected.name}. Character description: ${selected.description}. Personality: ${selected.personality}. Age category: ${selected.age_category}. Hair: ${selected.hair_style}, color ${selected.hair_color}. Eyes: ${selected.eye_color}. Skin tone: ${selected.skin_tone}. Outfit: ${selected.clothing || selected.outfit_specs}. Accessories: ${selected.accessories}. Preserve identical face, hairstyle, body proportions, colors, clothing construction and accessories across every view. Show full-body front view, strict side profile and back view in separate aligned panels, a clear face close-up, and expressions: ${selected.default_expressions}. Neutral studio background, even soft lighting, clean silhouette, readable shapes, production-ready animation reference, no text, no watermark, no extra characters.`;
+                    await navigator.clipboard.writeText(prompt);
+                    setPromptCopied(true);
+                    window.setTimeout(() => setPromptCopied(false), 1800);
+                  }}
+                  className="px-3 py-2 rounded-lg bg-[#9D4EDD] text-white text-xs font-semibold hover:opacity-90"
+                >
+                  {promptCopied ? 'Copied Design Brief' : 'Copy Design Brief'}
+                </button>
               </div>
             </div>
 
