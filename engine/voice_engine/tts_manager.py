@@ -238,6 +238,8 @@ def synthesize_speech(
                     voice=voice_type or "default",
                     model=model_name or "tts-1",
                     speed=speed,
+                    language=language,
+                    emotion=emotion,
                 )
                 ok = raw_wav.exists() and raw_wav.stat().st_size > 100
             except Exception as exc:
