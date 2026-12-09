@@ -52,8 +52,10 @@ for ($i = 0; $i -lt 30; $i++) {
 $Edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 if (-not (Test-Path $Edge)) { $Edge = "${env:ProgramFiles}\Microsoft\Edge\Application\msedge.exe" }
 if (Test-Path $Edge) {
-  Write-Host "Opening MUVORN STUDIO Desktop Window..."
-  Start-Process -FilePath $Edge -ArgumentList "--app=$Url", "--window-size=1440,900" -Wait
+  $ProfileDir = Join-Path $Root ".desktop-profile"
+  New-Item -ItemType Directory -Force -Path $ProfileDir | Out-Null
+  Write-Host "Opening MUVORN STUDIO Desktop Window at $Url ..."
+  Start-Process -FilePath $Edge -ArgumentList "--app=$Url", "--user-data-dir=$ProfileDir", "--window-size=1440,900", "--no-first-run" -Wait
   try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {}
 } else {
   Start-Process $Url

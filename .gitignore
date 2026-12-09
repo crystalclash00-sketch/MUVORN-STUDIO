@@ -16,6 +16,7 @@ desktop/out/
 assets/bgm/*.wav
 assets/sfx/*.wav
 assets/auditions/
+.desktop-profile/
 
 # Local models, runtime data & generated projects (kept outside Git)
 models/*
