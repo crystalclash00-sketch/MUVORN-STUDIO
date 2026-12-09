@@ -29,6 +29,7 @@ _default_origins = [
     "http://localhost:4173",
     "http://127.0.0.1:4173",
     "https://frontend-chi-seven-57.vercel.app",
+    "https://frontend-git-feature-voicestudio-character-refresh-km-official1.vercel.app",
 ]
 _allowed_origins = [
     origin.strip()
