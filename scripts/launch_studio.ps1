@@ -74,5 +74,5 @@ if (Test-Path $Edge) {
   Start-Process $Url
   Write-Host "MUVORN STUDIO running at $Url (Press Enter to stop server)"
   Read-Host | Out-Null
-  try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+  if ($Proc) { try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {} }
 }
