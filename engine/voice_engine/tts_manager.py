@@ -15,6 +15,7 @@ import soundfile as sf
 
 from backend.config import MODELS_DIR
 from engine.voice_engine.emotion_dsp import apply_voice_dsp
+from engine.voice_engine.voicestudio_client import discover as discover_voicestudio, synthesize as synthesize_voicestudio
 
 # Basic Bengali Unicode to phonetic Latin map so SAPI5 can still speak Bengali script if no bn_BD Piper model is installed
 _BN_CHAR_MAP = {
@@ -108,7 +109,7 @@ def list_available_voices() -> dict[str, Any]:
             "note": "Place kokoro-v1.0.onnx and voices-v1.0.bin in models/kokoro/ for high-naturalness local speech." if not kokoro_models else "Ready",
         },
     ]
-    return {"backends": backends, "sapi_voices": sapi_voices, "piper_models": piper_models, "kokoro_models": kokoro_models}
+    voicestudio = discover_voicestudio()\n    backends.append({\n        "id": "voicestudio",\n        "name": "VoiceStudio (local API)",\n        "ready": voicestudio["ready"],\n        "offline": True,\n        "license": voicestudio["license"],\n        "note": voicestudio["note"],\n        "voices": voicestudio["voices"],\n    })\n    return {"backends": backends, "sapi_voices": sapi_voices, "piper_models": piper_models, "kokoro_models": kokoro_models, "voicestudio": voicestudio}
 
 
 def _synthesize_sapi5(text: str, wav_path: Path, voice_name: str = "") -> bool:
@@ -211,7 +212,7 @@ def synthesize_speech(
 
     try:
         ok = False
-        if chosen_backend == "piper":
+        if chosen_backend == "voicestudio":\n            try:\n                synthesize_voicestudio(processed_text, raw_wav, voice=voice_type or "default", model=model_name or "tts-1", speed=speed)\n                ok = raw_wav.exists() and raw_wav.stat().st_size > 100\n            except Exception as exc:\n                note = f"VoiceStudio generation failed ({exc.__class__.__name__}); using local fallback."\n        elif chosen_backend == "piper":
             ok = _synthesize_piper(processed_text, raw_wav, model_name or voice_type)
             if not ok:
                 note = "Piper voice model not found in models/piper/; fell back to Windows SAPI5."
