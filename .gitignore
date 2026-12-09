@@ -1,0 +1,34 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node / Frontend / Desktop
+frontend/node_modules/
+frontend/dist/
+desktop/node_modules/
+desktop/dist/
+desktop/out/
+
+# Generated audio stems (regenerated locally on demand)
+assets/bgm/*.wav
+assets/sfx/*.wav
+assets/auditions/
+
+# Local models, runtime data & generated projects (kept outside Git)
+models/*
+!models/.gitkeep
+projects/*
+!projects/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

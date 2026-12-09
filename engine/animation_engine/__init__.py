@@ -1,0 +1,1 @@
+"""Modular animation engine package."""

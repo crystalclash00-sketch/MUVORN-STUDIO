@@ -1,0 +1,12 @@
+{
+  "name": "muvorn-studio-desktop",
+  "version": "1.0.0",
+  "description": "MUVORN STUDIO Desktop Launcher",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

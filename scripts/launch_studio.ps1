@@ -1,0 +1,63 @@
+$ErrorActionPreference = "Stop"
+$Root = Split-Path -Parent $PSScriptRoot
+$Py = Join-Path $Root ".venv\Scripts\python.exe"
+
+if (-not (Test-Path $Py)) {
+  Write-Host "Creating Python virtual environment..."
+  python -m venv (Join-Path $Root ".venv")
+  & $Py -m pip install --upgrade pip
+  & $Py -m pip install -r (Join-Path $Root "backend\requirements.txt")
+}
+
+# Build frontend if dist is missing
+$Dist = Join-Path $Root "frontend\dist\index.html"
+if (-not (Test-Path $Dist)) {
+  Push-Location (Join-Path $Root "frontend")
+  npm install
+  npm run build
+  Pop-Location
+}
+
+# Use Electron if installed, otherwise launch backend + frameless Edge/Chrome app window
+$ElectronExe = Join-Path $Root "desktop\node_modules\.bin\electron.cmd"
+if (Test-Path $ElectronExe) {
+  Push-Location (Join-Path $Root "desktop")
+  & $ElectronExe .
+  Pop-Location
+  exit 0
+}
+
+# Pick an open port automatically
+$Port = 8765
+for ($p = 8765; $p -lt 8790; $p++) {
+  $inUse = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
+  if (-not $inUse) { $Port = $p; break }
+}
+
+$env:MUVORN_PORT = "$Port"
+$env:MUVORN_HOST = "127.0.0.1"
+Write-Host "Starting MUVORN STUDIO backend on http://127.0.0.1:$Port ..."
+$Proc = Start-Process -FilePath $Py -ArgumentList "-m", "backend.main" -WorkingDirectory $Root -WindowStyle Hidden -PassThru
+
+$Url = "http://127.0.0.1:$Port"
+for ($i = 0; $i -lt 30; $i++) {
+  try {
+    $resp = Invoke-RestMethod -Uri "$Url/api/system/health" -TimeoutSec 1
+    if ($resp.status -eq "ok") { break }
+  } catch {
+    Start-Sleep -Milliseconds 350
+  }
+}
+
+$Edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+if (-not (Test-Path $Edge)) { $Edge = "${env:ProgramFiles}\Microsoft\Edge\Application\msedge.exe" }
+if (Test-Path $Edge) {
+  Write-Host "Opening MUVORN STUDIO Desktop Window..."
+  Start-Process -FilePath $Edge -ArgumentList "--app=$Url", "--window-size=1440,900" -Wait
+  try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+} else {
+  Start-Process $Url
+  Write-Host "MUVORN STUDIO running at $Url (Press Enter to stop server)"
+  Read-Host | Out-Null
+  try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+}
