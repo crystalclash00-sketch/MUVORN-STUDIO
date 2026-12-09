@@ -18,7 +18,7 @@ Example PowerShell session:
 $env:MUVORN_VOICESTUDIO_URL = "http://127.0.0.1:3900"
 # Only if your VoiceStudio server requires a key:
 # $env:MUVORN_VOICESTUDIO_API_KEY = "your-local-api-key"
-.scriptslaunch_studio.ps1
+.\scripts\launch_studio.ps1
 ```
 
 ## Important limits
