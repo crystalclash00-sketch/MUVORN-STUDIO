@@ -1,5 +1,23 @@
+const API_BASE_URL = (
+  (import.meta as ImportMeta & { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL ||
+  (window.location.hostname.endsWith('.vercel.app') ? 'http://127.0.0.1:8765' : '')
+).replace(/\/$/, '');
+
+function resolveApiMedia<T>(value: T): T {
+  if (typeof value === 'string' && value.startsWith('/media/')) {
+    return `${API_BASE_URL}${value}` as T;
+  }
+  if (Array.isArray(value)) return value.map(resolveApiMedia) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, resolveApiMedia(item)])
+    ) as T;
+  }
+  return value;
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(`${API_BASE_URL}${url}`, {
     headers: options?.body instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
     ...options,
   });
@@ -13,7 +31,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     }
     throw new Error(detail);
   }
-  return res.json() as Promise<T>;
+  return resolveApiMedia(await res.json()) as T;
 }
 
 export const api = {
