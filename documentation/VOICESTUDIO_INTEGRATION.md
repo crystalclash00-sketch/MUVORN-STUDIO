@@ -8,7 +8,7 @@ MUVORN can optionally use a separately installed VoiceStudio instance as a local
 2. Confirm its local API is available at `http://127.0.0.1:3900`.
 3. In MUVORN Voice Studio, refresh the page and select **VoiceStudio (local API)**.
 4. Select a voice profile returned by VoiceStudio. Use `tts-1` as the engine/model value unless you have a specific installed engine ID.
-5. Keep VoiceStudio running while generating audio.
+5. Keep VoiceStudio running while generating audio. MUVORN passes Bangla as `bn`, English as `en`, and leaves Banglish on automatic language detection.
 
 The default connection is `http://127.0.0.1:3900`. To use another local/private endpoint, set `MUVORN_VOICESTUDIO_URL` in the environment that launches the MUVORN backend. If VoiceStudio has an API key configured, also set `MUVORN_VOICESTUDIO_API_KEY` there. Do not put the key in frontend code or commit it to Git.
 
