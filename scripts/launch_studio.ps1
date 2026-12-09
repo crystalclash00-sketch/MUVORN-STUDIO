@@ -27,17 +27,30 @@ if (Test-Path $ElectronExe) {
   exit 0
 }
 
-# Pick an open port automatically
+# Keep a predictable local API port so the hosted frontend can reach this PC.
 $Port = 8765
-for ($p = 8765; $p -lt 8790; $p++) {
-  $inUse = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
-  if (-not $inUse) { $Port = $p; break }
+$ExistingListener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+$Proc = $null
+$ReuseBackend = $false
+
+if ($ExistingListener) {
+  try {
+    $health = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/system/health" -TimeoutSec 2
+    if ($health.status -eq "ok") {
+      $ReuseBackend = $true
+      Write-Host "Reusing MUVORN STUDIO backend already running on port $Port."
+    }
+  } catch {
+    throw "Port $Port is already occupied by another process. Close that process, then launch MUVORN STUDIO again."
+  }
 }
 
 $env:MUVORN_PORT = "$Port"
 $env:MUVORN_HOST = "127.0.0.1"
-Write-Host "Starting MUVORN STUDIO backend on http://127.0.0.1:$Port ..."
-$Proc = Start-Process -FilePath $Py -ArgumentList "-m", "backend.main" -WorkingDirectory $Root -WindowStyle Hidden -PassThru
+if (-not $ReuseBackend) {
+  Write-Host "Starting MUVORN STUDIO backend on http://127.0.0.1:$Port ..."
+  $Proc = Start-Process -FilePath $Py -ArgumentList "-m", "backend.main" -WorkingDirectory $Root -WindowStyle Hidden -PassThru
+}
 
 $Url = "http://127.0.0.1:$Port"
 for ($i = 0; $i -lt 30; $i++) {
@@ -56,7 +69,7 @@ if (Test-Path $Edge) {
   New-Item -ItemType Directory -Force -Path $ProfileDir | Out-Null
   Write-Host "Opening MUVORN STUDIO Desktop Window at $Url ..."
   Start-Process -FilePath $Edge -ArgumentList "--app=$Url", "--user-data-dir=$ProfileDir", "--window-size=1440,900", "--no-first-run" -Wait
-  try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {}
+  if ($Proc) { try { Stop-Process -Id $Proc.Id -Force -ErrorAction SilentlyContinue } catch {} }
 } else {
   Start-Process $Url
   Write-Host "MUVORN STUDIO running at $Url (Press Enter to stop server)"
