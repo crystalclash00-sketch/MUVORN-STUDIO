@@ -48,18 +48,39 @@ def discover() -> dict[str, Any]:
         }
 
 
-def synthesize(text: str, output_wav: Path, voice: str = "default", model: str = "tts-1", speed: float = 1.0) -> None:
+def synthesize(
+    text: str,
+    output_wav: Path,
+    voice: str = "default",
+    model: str = "tts-1",
+    speed: float = 1.0,
+    language: str = "English",
+    emotion: str = "calm",
+) -> None:
     """Generate WAV using VoiceStudio's documented OpenAI-compatible endpoint."""
+    payload: dict[str, Any] = {
+        "model": model or "tts-1",
+        "voice": voice or "default",
+        "input": text,
+        "response_format": "wav",
+        "speed": max(0.5, min(2.0, float(speed))),
+    }
+    normalized_language = (language or "").strip().lower()
+    if normalized_language in {"bangla", "bengali"}:
+        payload["language"] = "bn"
+    elif normalized_language == "english":
+        payload["language"] = "en"
+    # Banglish is mixed-language text; omit the language hint so the selected
+    # VoiceStudio engine can auto-detect rather than forcing one language.
+    if emotion:
+        payload["instructions"] = (
+            f"Speak with a {emotion.strip()} tone and natural conversational delivery."
+        )
+
     response = requests.post(
         f"{_base_url()}/v1/audio/speech",
         headers={**_headers(), "Content-Type": "application/json"},
-        json={
-            "model": model or "tts-1",
-            "voice": voice or "default",
-            "input": text,
-            "response_format": "wav",
-            "speed": max(0.5, min(2.0, float(speed))),
-        },
+        json=payload,
         timeout=(5, 180),
     )
     response.raise_for_status()
