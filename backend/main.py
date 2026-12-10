@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 
 import uvicorn
 from fastapi import FastAPI
@@ -12,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.config import ASSETS_DIR, DEFAULT_HOST, DEFAULT_PORT, FRONTEND_DIST_DIR, PROJECTS_DIR
 from backend.database import init_db
-from backend.routes import assets, characters, projects, render, scenes, scripts, styles, system, timeline, voices
+from backend.routes import assets, characters, github_profile, projects, render, scenes, scripts, styles, system, timeline, voices
 
 init_db()
 
@@ -22,15 +23,29 @@ app = FastAPI(
     version="1.0.0",
 )
 
+_default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "https://frontend-chi-seven-57.vercel.app",
+    "https://frontend-git-feature-voicestudio-character-refresh-km-official1.vercel.app",
+]
+_allowed_origins = [
+    origin.strip()
+    for origin in os.environ.get("MUVORN_ALLOWED_ORIGINS", ",".join(_default_origins)).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_allowed_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-for router_mod in (system, projects, styles, characters, voices, scripts, scenes, timeline, render, assets):
+for router_mod in (system, projects, styles, characters, voices, scripts, scenes, timeline, render, assets, github_profile):
     app.include_router(router_mod.router)
 
 # Serve isolated project media and shared audio assets safely

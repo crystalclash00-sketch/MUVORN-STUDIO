@@ -16,6 +16,7 @@ export const VoiceStudioPage: React.FC<Props> = ({ project, characters, onRefres
   const [engines, setEngines] = useState<any>(null);
   const [selectedCharId, setSelectedCharId] = useState<string>('');
   const [backend, setBackend] = useState('sapi5');
+  const [modelName, setModelName] = useState('tts-1');
   const [voiceType, setVoiceType] = useState('Microsoft David Desktop');
   const [pitch, setPitch] = useState(1.0);
   const [speed, setSpeed] = useState(1.0);
@@ -45,6 +46,7 @@ export const VoiceStudioPage: React.FC<Props> = ({ project, characters, onRefres
     if (vp) {
       setBackend(vp.backend || 'sapi5');
       setVoiceType(vp.voice_type || 'Microsoft David Desktop');
+      setModelName(vp.model_name || 'tts-1');
       setPitch(vp.pitch ?? 1.0);
       setSpeed(vp.speed ?? 1.0);
       setEmotion(vp.emotion || 'calm');
@@ -75,6 +77,7 @@ export const VoiceStudioPage: React.FC<Props> = ({ project, characters, onRefres
         character_id: selectedCharId || null,
         text: auditionText,
         backend,
+        model_name: modelName,
         voice_type: voiceType,
         pitch,
         speed,
@@ -94,6 +97,7 @@ export const VoiceStudioPage: React.FC<Props> = ({ project, characters, onRefres
     await api.upsertCharacterVoice(selectedCharId, {
       voice_type: voiceType,
       backend,
+      model_name: modelName,
       pitch,
       speed,
       emotion,
@@ -197,11 +201,19 @@ export const VoiceStudioPage: React.FC<Props> = ({ project, characters, onRefres
                   <option value="sapi5">Windows SAPI5 (Offline Built-in)</option>
                   <option value="piper">Piper Neural ONNX {piperModels.length ? `(${piperModels.length})` : '(Needs .onnx)'}</option>
                   <option value="kokoro">Kokoro-82M ONNX {kokoroModels.length ? `(${kokoroModels.length})` : '(Needs .onnx)'}</option>
+                  <option value="voicestudio">VoiceStudio (local, open-source app)</option>
                 </select>
               </div>
               <div>
                 <label className="block text-[11px] text-zinc-400 mb-1">Voice / Model</label>
-                {backend === 'sapi5' && sapiVoices.length > 0 ? (
+                {backend === 'voicestudio' && (engines?.voicestudio?.voices || []).length > 0 ? (
+                  <select className="studio-input w-full" value={voiceType} onChange={(e) => setVoiceType(e.target.value)}>
+                    {(engines.voicestudio.voices as any[]).map((v: any, i: number) => {
+                      const id = v.voice_id || v.id || v.name || 'default';
+                      return <option key={id + i} value={id}>{v.name || id}</option>;
+                    })}
+                  </select>
+                ) : backend === 'sapi5' && sapiVoices.length > 0 ? (
                   <select className="studio-input w-full" value={voiceType} onChange={(e) => setVoiceType(e.target.value)}>
                     {sapiVoices.map((v) => (
                       <option key={v.name} value={v.name}>{v.name} ({v.gender})</option>
@@ -218,6 +230,19 @@ export const VoiceStudioPage: React.FC<Props> = ({ project, characters, onRefres
                 </select>
               </div>
             </div>
+
+            {backend === 'voicestudio' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#9D4EDD]/30 bg-[#9D4EDD]/5 p-3">
+                <div>
+                  <label className="block text-[11px] text-zinc-400 mb-1">VoiceStudio Engine ID</label>
+                  <input className="studio-input w-full" value={modelName} onChange={(e) => setModelName(e.target.value)} placeholder="tts-1 or installed engine id" />
+                </div>
+                <div className="text-[11px] text-zinc-400 self-end">
+                  {engines?.voicestudio?.ready ? 'Connected. VoiceStudio must remain open on this PC.' : 'Not connected. Start VoiceStudio locally at http://127.0.0.1:3900.'}
+                  <div className="text-zinc-500 mt-1">Model downloads and model licences are managed separately by VoiceStudio.</div>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

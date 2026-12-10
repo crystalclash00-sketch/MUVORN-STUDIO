@@ -174,4 +174,5 @@ export type NavTab =
   | 'editor'
   | 'assets'
   | 'queue'
-  | 'settings';
+  | 'settings'
+  | 'github';

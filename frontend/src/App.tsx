@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Clapperboard,
   FolderKanban,
+  Github,
   Home,
   Library,
   ListChecks,
@@ -23,6 +24,7 @@ import { SceneEditorPage } from './pages/SceneEditorPage';
 import { AssetLibraryPage } from './pages/AssetLibraryPage';
 import { RenderQueuePage } from './pages/RenderQueuePage';
 import { SettingsPage } from './pages/SettingsPage';
+import { GitHubProfileStudioPage } from './pages/GitHubProfileStudioPage';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: any }[] = [
   { id: 'home', label: 'Home', icon: Home },
@@ -34,6 +36,7 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: any }[] = [
   { id: 'assets', label: 'Asset Library', icon: Library },
   { id: 'queue', label: 'Render Queue', icon: ListChecks },
   { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'github', label: 'GitHub Studio', icon: Github },
 ];
 
 export function App() {
@@ -238,6 +241,7 @@ export function App() {
           {tab === 'assets' && <AssetLibraryPage project={activeProject} />}
           {tab === 'queue' && <RenderQueuePage project={activeProject} />}
           {tab === 'settings' && <SettingsPage />}
+          {tab === 'github' && <GitHubProfileStudioPage />}
         </div>
       </main>
 
