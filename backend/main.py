@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.config import ASSETS_DIR, DEFAULT_HOST, DEFAULT_PORT, FRONTEND_DIST_DIR, PROJECTS_DIR
 from backend.database import init_db
-from backend.routes import assets, characters, projects, render, scenes, scripts, styles, system, timeline, voices
+from backend.routes import assets, characters, github_profile, projects, render, scenes, scripts, styles, system, timeline, voices
 
 init_db()
 
@@ -45,7 +45,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for router_mod in (system, projects, styles, characters, voices, scripts, scenes, timeline, render, assets):
+for router_mod in (system, projects, styles, characters, voices, scripts, scenes, timeline, render, assets, github_profile):
     app.include_router(router_mod.router)
 
 # Serve isolated project media and shared audio assets safely
